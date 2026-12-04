@@ -3,6 +3,7 @@
 Zero-dependency Python HTTP + SSE + SQLite backend serving the pure HTML/CSS/JS app.
 """
 
+import base64
 import hashlib
 import hmac
 import json
@@ -25,8 +26,12 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = BASE_DIR / "public"
-DB_PATH = BASE_DIR / "keyflow.db"
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or not os.access(BASE_DIR, os.W_OK))
+DB_PATH = Path("/tmp/keyflow.db") if IS_VERCEL else (BASE_DIR / "keyflow.db")
+SESSION_SECRET = os.environ.get("KEYFLOW_SECRET", "keyflow-hmac-secret-2026-prod")
 PORT = int(os.environ.get("PORT", "8080"))
+_DB_INIT_LOCK = threading.Lock()
+_DB_INITIALIZED = False
 
 # Realtime SSE subscribers: user_id -> set[queue.Queue]
 SSE_LOCK = threading.Lock()
@@ -62,12 +67,60 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def get_db() -> sqlite3.Connection:
+def _open_raw_db() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
     return conn
+
+
+def ensure_db_initialized() -> None:
+    global _DB_INITIALIZED
+    if _DB_INITIALIZED and DB_PATH.exists():
+        return
+    with _DB_INIT_LOCK:
+        if not _DB_INITIALIZED or not DB_PATH.exists():
+            init_db()
+            _DB_INITIALIZED = True
+
+
+def get_db() -> sqlite3.Connection:
+    ensure_db_initialized()
+    return _open_raw_db()
+
+
+def sign_session_token(user_row: sqlite3.Row | dict, expires_iso: str) -> str:
+    payload = {
+        "uid": user_row["id"],
+        "uname": user_row["username"],
+        "fname": user_row["full_name"],
+        "email": user_row["email"],
+        "av": user_row["avatar_id"],
+        "exp": expires_iso,
+        "jti": secrets.token_hex(8),
+    }
+    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    b64 = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    sig = hmac.new(SESSION_SECRET.encode("utf-8"), b64.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{b64}.{sig}"
+
+
+def verify_signed_session_token(token: str) -> dict | None:
+    if "." not in token:
+        return None
+    try:
+        b64, sig = token.rsplit(".", 1)
+        expected = hmac.new(SESSION_SECRET.encode("utf-8"), b64.encode("ascii"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, expected):
+            return None
+        pad = "=" * (-len(b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(b64 + pad).decode("utf-8"))
+        if payload.get("exp", "") < utc_now_iso():
+            return None
+        return payload
+    except Exception:
+        return None
 
 
 def hash_password(password: str, salt: str | None = None) -> tuple[str, str]:
@@ -126,7 +179,7 @@ def award_badge(conn: sqlite3.Connection, user_id: str, badge_key: str, newly_aw
 
 
 def init_db() -> None:
-    conn = get_db()
+    conn = _open_raw_db()
     with conn:
         conn.executescript(
             """
@@ -261,7 +314,7 @@ def init_db() -> None:
             ]
             now = datetime.now(timezone.utc)
             for idx, (fname, uname, email, avatar, xp, bwpm, bacc) in enumerate(seed_players):
-                uid = str(uuid.uuid4())
+                uid = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"keyflow.seed:{uname}"))
                 pw = "DemoPass123!" if uname == "keymaster" else secrets.token_hex(12)
                 phash, salt = hash_password(pw)
                 lvl = compute_level(xp)
@@ -654,17 +707,58 @@ class KeyflowHandler(BaseHTTPRequestHandler):
                WHERE s.token = ?""",
             (token,),
         ).fetchone()
-        if not row:
+        if row:
+            if row["expires_at"] < utc_now_iso():
+                conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+                return None
+            return row
+
+        # Stateless HMAC fallback (for Vercel multi-container / cold /tmp)
+        payload = verify_signed_session_token(token)
+        if not payload:
             return None
-        if row["expires_at"] < utc_now_iso():
-            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
-            return None
-        return row
+        uid = payload["uid"]
+        uname = payload.get("uname") or f"user_{uid[:6]}"
+        email = payload.get("email") or f"{uname}@keyflow.local"
+        user = conn.execute(
+            "SELECT * FROM users WHERE id = ? OR lower(username) = lower(?) OR lower(email) = lower(?)",
+            (uid, uname, email),
+        ).fetchone()
+        if not user:
+            phash, salt = hash_password(secrets.token_hex(16))
+            with conn:
+                conn.execute(
+                    """INSERT OR IGNORE INTO users (id, full_name, username, email, password_hash, salt, email_verified, avatar_id, created_at)
+                       VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)""",
+                    (uid, payload.get("fname") or uname, uname, email, phash, salt, payload.get("av") or "cyan-diamond", utc_now_iso()),
+                )
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        if user:
+            with conn:
+                conn.execute(
+                    "INSERT OR IGNORE INTO sessions (token, user_id, remember_me, expires_at, created_at) VALUES (?, ?, 1, ?, ?)",
+                    (token, user["id"], payload["exp"], utc_now_iso()),
+                )
+        return user
+
+    def _parse_request(self) -> tuple[str, dict]:
+        parsed = urllib.parse.urlparse(self.path)
+        query = urllib.parse.parse_qs(parsed.query)
+        path = parsed.path
+        if "__path" in query and query["__path"]:
+            path = query.pop("__path")[0]
+            if not path.startswith("/"):
+                path = "/" + path
+        return path, query
+
+    def do_OPTIONS(self) -> None:
+        self.close_connection = True
+        self.send_response(204)
+        self.send_header("Connection", "close")
+        self.end_headers()
 
     def do_GET(self) -> None:
-        parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path
-        query = urllib.parse.parse_qs(parsed.query)
+        path, query = self._parse_request()
 
         if path == "/api/events":
             self._handle_sse()
@@ -675,12 +769,12 @@ class KeyflowHandler(BaseHTTPRequestHandler):
         self._serve_static(path)
 
     def do_POST(self) -> None:
-        parsed = urllib.parse.urlparse(self.path)
-        self._handle_api_post(parsed.path)
+        path, _ = self._parse_request()
+        self._handle_api_post(path)
 
     def do_PUT(self) -> None:
-        parsed = urllib.parse.urlparse(self.path)
-        self._handle_api_put(parsed.path)
+        path, _ = self._parse_request()
+        self._handle_api_put(path)
 
     def _serve_static(self, path: str) -> None:
         route_map = {
@@ -738,6 +832,17 @@ class KeyflowHandler(BaseHTTPRequestHandler):
         conn.close()
         if not user:
             self._send_json(401, {"error": "Unauthorized"})
+            return
+
+        if IS_VERCEL:
+            self.close_connection = True
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.write(b"event: connected\ndata: {\"ok\":true}\n\nretry: 6000\n\n")
+            self.wfile.flush()
             return
 
         uid = user["id"]
@@ -1129,8 +1234,11 @@ class KeyflowHandler(BaseHTTPRequestHandler):
                 uid = str(uuid.uuid4())
                 phash, salt = hash_password(password)
                 verify_token = secrets.token_urlsafe(16)
-                token = secrets.token_urlsafe(32)
                 expires = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+                token = sign_session_token(
+                    {"id": uid, "username": username, "full_name": full_name, "email": email, "avatar_id": "cyan-diamond"},
+                    expires,
+                )
 
                 with conn:
                     conn.execute(
@@ -1172,9 +1280,9 @@ class KeyflowHandler(BaseHTTPRequestHandler):
                     self._send_json(401, {"error": "Invalid credentials. Check your email/username and password."})
                     return
 
-                token = secrets.token_urlsafe(32)
                 days = 30 if remember else 1
                 expires = (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
+                token = sign_session_token(user, expires)
                 with conn:
                     conn.execute(
                         "INSERT INTO sessions (token, user_id, remember_me, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -1208,8 +1316,8 @@ class KeyflowHandler(BaseHTTPRequestHandler):
                         )
                     user = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
 
-                token = secrets.token_urlsafe(32)
                 expires = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+                token = sign_session_token(user, expires)
                 with conn:
                     conn.execute(
                         "INSERT INTO sessions (token, user_id, remember_me, expires_at, created_at) VALUES (?, ?, 1, ?, ?)",

@@ -194,6 +194,11 @@ window.KEYFLOW = window.KEYFLOW || {};
 
   function connectSSE() {
     if (sseSource || !currentUser) return;
+    const host = window.location.hostname;
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      // On serverless deployments (e.g. Vercel), avoid holding persistent SSE sockets
+      return;
+    }
     try {
       sseSource = new EventSource('/api/events');
       const forward = (type) => (ev) => {

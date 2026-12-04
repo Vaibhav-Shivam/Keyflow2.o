@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Typing Practice & Lessons</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+  <div id="kf-navbar-mount"></div>
+
+  <main class="kf-container">
+    <!-- Mode & Configuration Toolbar -->
+    <section class="kf-card" style="padding:18px 22px;margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="mode-buttons">
+          <button class="kf-btn kf-btn-sm kf-btn-primary mode-btn" data-mode="timed">Timed Test</button>
+          <button class="kf-btn kf-btn-sm kf-btn-ghost mode-btn" data-mode="weak_key">Weak-Key Drill</button>
+          <button class="kf-btn kf-btn-sm kf-btn-ghost mode-btn" data-mode="lesson">Guided Lessons</button>
+          <button class="kf-btn kf-btn-sm kf-btn-ghost mode-btn" data-mode="custom">Custom Passage</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;" id="timed-controls">
+          <select id="difficulty-select" class="kf-select">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+            <option value="expert">Expert</option>
+          </select>
+          <div style="display:flex;gap:4px;" id="duration-buttons">
+            <button class="kf-btn kf-btn-ghost kf-btn-sm dur-btn" data-dur="15">15s</button>
+            <button class="kf-btn kf-btn-outline kf-btn-sm dur-btn active" data-dur="30">30s</button>
+            <button class="kf-btn kf-btn-ghost kf-btn-sm dur-btn" data-dur="60">60s</button>
+            <button class="kf-btn kf-btn-ghost kf-btn-sm dur-btn" data-dur="120">120s</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.83rem;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" id="toggle-keyboard" checked style="accent-color:#22F3E5;" />
+            Virtual Keyboard
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.83rem;color:var(--text-secondary);cursor:pointer;">
+            <input type="checkbox" id="toggle-fingers" checked style="accent-color:#22F3E5;" />
+            Finger Guide
+          </label>
+        </div>
+      </div>
+
+      <!-- Weak-Key Banner -->
+      <div id="weak-key-panel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div style="font-size:0.86rem;">
+            <strong class="text-cyan">Targeted Weak Keys:</strong>
+            <span id="weak-keys-badges" style="display:inline-flex;gap:6px;margin-left:8px;flex-wrap:wrap;"></span>
+          </div>
+          <button id="btn-regen-weak" class="kf-btn kf-btn-outline kf-btn-sm">Generate New Drill</button>
+        </div>
+      </div>
+
+      <!-- Guided Lessons Selector -->
+      <div id="lesson-panel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <select id="lesson-select" class="kf-select" style="min-width:320px;"></select>
+          <span id="lesson-desc" class="text-muted" style="font-size:0.84rem;"></span>
+        </div>
+      </div>
+
+      <!-- Custom Passage Input -->
+      <div id="custom-panel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+        <textarea id="custom-passage-input" class="kf-input" rows="3" placeholder="Paste any custom text, article excerpt, or code snippet here..."></textarea>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;">
+          <label class="text-muted" style="font-size:0.83rem;">Duration (sec, 0 = until finished):
+            <input id="custom-duration-input" type="number" class="kf-input" value="0" min="0" max="300" style="width:90px;display:inline-block;margin-left:6px;padding:6px 10px;" />
+          </label>
+          <button id="btn-apply-custom" class="kf-btn kf-btn-primary kf-btn-sm">Load Custom Passage</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Metrics HUD -->
+    <section class="typing-hud">
+      <div class="hud-stat">
+        <div class="hud-label">Net WPM</div>
+        <div class="hud-value text-cyan" id="hud-net-wpm">0</div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-label">Gross WPM</div>
+        <div class="hud-value" id="hud-gross-wpm">0</div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-label">Accuracy</div>
+        <div class="hud-value" id="hud-acc">100%</div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-label">Streak</div>
+        <div class="hud-value" id="hud-streak">0</div>
+      </div>
+      <div class="hud-stat">
+        <div class="hud-label" id="hud-time-label">Time Left</div>
+        <div class="hud-value text-cyan" id="hud-time">30s</div>
+      </div>
+    </section>
+
+    <!-- Typing Passage Box -->
+    <section id="practice-typing-box"></section>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px;">
+      <div class="text-muted" style="font-size:0.82rem;">Press <kbd style="padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.2);">Tab</kbd> anytime to restart instantly</div>
+      <div style="display:flex;gap:10px;">
+        <button id="btn-restart" class="kf-btn kf-btn-ghost kf-btn-sm">Restart</button>
+        <button id="btn-new-passage" class="kf-btn kf-btn-outline kf-btn-sm">New Passage</button>
+      </div>
+    </div>
+
+    <!-- Virtual Keyboard -->
+    <section id="practice-virtual-kb"></section>
+
+    <!-- Post-Attempt Result Summary Card -->
+    <section id="practice-result-card" class="kf-card kf-card-glow" style="display:none;padding:24px;margin-top:22px;"></section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/typing-engine.js"></script>
+  <script src="/js/weak-key-generator.js"></script>
+  <script src="/js/virtual-keyboard.js"></script>
+  <script src="/js/pages/practice.js"></script>
+</body>
+</html>

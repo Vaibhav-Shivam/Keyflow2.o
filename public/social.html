@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Friends, Chat & Safety</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+  <div id="kf-navbar-mount"></div>
+
+  <main class="kf-container">
+    <section style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+      <div>
+        <h1 class="font-display" style="font-size:1.75rem;font-weight:800;">Social Hub & 1-to-1 Chat</h1>
+        <p class="text-muted" style="font-size:0.9rem;">Connect with typists, challenge friends to 1v1 races, and chat in real time.</p>
+      </div>
+    </section>
+
+    <div id="social-guest-gate" class="kf-card kf-card-glow" style="display:none;padding:34px;text-align:center;">
+      <h2 class="font-display" style="font-size:1.35rem;margin-bottom:10px;">Sign In to Unlock Social & Realtime Chat</h2>
+      <p class="text-muted" style="margin-bottom:18px;">Add friends, send private race challenges, and chat 1-on-1 with accepted friends.</p>
+      <a href="/login" class="kf-btn kf-btn-primary">Sign In / Create Account</a>
+    </div>
+
+    <div id="social-main" style="display:none;">
+      <!-- Find Players + Pending Requests -->
+      <section class="kf-grid-2" style="margin-bottom:22px;">
+        <div class="kf-card" style="padding:20px;">
+          <h2 class="font-display" style="font-size:1.08rem;font-weight:700;margin-bottom:10px;">Find Typists</h2>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input id="social-search-input" class="kf-input" placeholder="Search username or name..." />
+            <button id="social-search-btn" class="kf-btn kf-btn-outline">Search</button>
+          </div>
+          <div id="social-search-results" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="kf-card" style="padding:20px;">
+          <h2 class="font-display" style="font-size:1.08rem;font-weight:700;margin-bottom:10px;">Friend Requests & Blocked</h2>
+          <div id="social-requests-list" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
+        </div>
+      </section>
+
+      <!-- Friends List + 1-to-1 Realtime Chat -->
+      <section class="chat-shell">
+        <div class="kf-card" style="padding:18px;display:flex;flex-direction:column;">
+          <h2 class="font-display" style="font-size:1.05rem;font-weight:700;margin-bottom:12px;">Accepted Friends</h2>
+          <div id="social-friends-list" style="display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;"></div>
+        </div>
+
+        <div class="kf-card kf-card-glow" style="display:flex;flex-direction:column;overflow:hidden;">
+          <div id="chat-header" style="padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong id="chat-peer-name">Select a friend to chat</strong>
+              <div id="chat-peer-sub" class="text-muted" style="font-size:0.78rem;">Real-time 1-to-1 messaging</div>
+            </div>
+            <div id="chat-peer-actions" style="display:none;gap:8px;">
+              <button id="btn-challenge-friend" class="kf-btn kf-btn-outline kf-btn-sm">Challenge 1v1</button>
+              <button id="btn-block-friend" class="kf-btn kf-btn-danger kf-btn-sm">Block</button>
+              <button id="btn-report-friend" class="kf-btn kf-btn-ghost kf-btn-sm">Report</button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="chat-messages">
+            <div class="text-muted" style="text-align:center;margin:auto;">Pick a friend on the left to start chatting.</div>
+          </div>
+
+          <form id="chat-form" style="padding:14px 18px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:10px;">
+            <input id="chat-input" class="kf-input" placeholder="Type a message..." disabled />
+            <button id="chat-send-btn" type="submit" class="kf-btn kf-btn-primary" disabled>Send</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/pages/social.js"></script>
+</body>
+</html>

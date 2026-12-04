@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Live Typing Races</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+  <div id="kf-navbar-mount"></div>
+
+  <main class="kf-container">
+    <section style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+      <div>
+        <h1 class="font-display" style="font-size:1.75rem;font-weight:800;">Competitive Race Arena</h1>
+        <p class="text-muted" style="font-size:0.9rem;">Race AI bots, join global matchmaking lobbies, or challenge friends in private rooms.</p>
+      </div>
+      <div class="kf-pill" id="race-room-badge" style="display:none;"></div>
+    </section>
+
+    <!-- Mode Setup Cards -->
+    <section id="race-lobby-panel" class="kf-grid-3" style="margin-bottom:24px;">
+      <!-- Solo vs Bots -->
+      <div class="kf-card kf-card-glow" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span class="kf-circle-icon" style="margin-bottom:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h.01M15 9h.01M9 15h6"/></svg>
+          </span>
+          <h2 class="font-display" style="font-size:1.12rem;font-weight:700;margin-bottom:6px;">Solo vs. AI Bots</h2>
+          <p class="text-muted" style="font-size:0.84rem;margin-bottom:14px;">Instant head-to-head sprint against adaptive AI pacing bots.</p>
+          <select id="bot-diff-select" class="kf-select" style="width:100%;margin-bottom:14px;">
+            <option value="easy">Easy Bots (~35 WPM)</option>
+            <option value="medium" selected>Medium Bots (~60 WPM)</option>
+            <option value="hard">Hard Bots (~85 WPM)</option>
+            <option value="expert">Expert Bots (~115 WPM)</option>
+          </select>
+        </div>
+        <button id="btn-start-bot-race" class="kf-btn kf-btn-primary" style="width:100%;">Start Bot Race</button>
+      </div>
+
+      <!-- Global Matchmaking -->
+      <div class="kf-card" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span class="kf-circle-icon" style="margin-bottom:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <h2 class="font-display" style="font-size:1.12rem;font-weight:700;margin-bottom:6px;">Global Matchmaking</h2>
+          <p class="text-muted" style="font-size:0.84rem;margin-bottom:12px;">Enter live global matchmaking queues and add opponents as friends post-race.</p>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text-secondary);margin-bottom:14px;cursor:pointer;">
+            <input type="checkbox" id="global-bot-backfill" checked style="accent-color:#22F3E5;" />
+            Allow bot backfill for instant start
+          </label>
+        </div>
+        <button id="btn-global-match" class="kf-btn kf-btn-outline" style="width:100%;">Find Global Race</button>
+      </div>
+
+      <!-- Private Friend Room -->
+      <div class="kf-card" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span class="kf-circle-icon" style="margin-bottom:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <h2 class="font-display" style="font-size:1.12rem;font-weight:700;margin-bottom:6px;">Private Race Room</h2>
+          <p class="text-muted" style="font-size:0.84rem;margin-bottom:12px;">Create a room code to invite friends, or join an existing private code.</p>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <input id="private-code-input" class="kf-input font-mono" placeholder="ROOM CODE" style="text-transform:uppercase;" />
+            <button id="btn-join-private" class="kf-btn kf-btn-ghost">Join</button>
+          </div>
+        </div>
+        <button id="btn-create-private" class="kf-btn kf-btn-outline" style="width:100%;">Create Private Room</button>
+      </div>
+    </section>
+
+    <!-- Active Race Track -->
+    <section id="race-arena-panel" class="kf-card kf-card-glow" style="display:none;padding:24px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+        <div>
+          <h2 class="font-display" id="race-status-title" style="font-size:1.25rem;font-weight:800;">Preparing Race...</h2>
+          <p class="text-muted" id="race-status-sub" style="font-size:0.84rem;">Get ready on the home row</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-invite-friend" class="kf-btn kf-btn-outline kf-btn-sm" style="display:none;">Invite Friend</button>
+          <button id="btn-start-private-now" class="kf-btn kf-btn-primary kf-btn-sm" style="display:none;">Start Race Now</button>
+          <button id="btn-leave-race" class="kf-btn kf-btn-ghost kf-btn-sm">Leave Room</button>
+        </div>
+      </div>
+
+      <!-- Progress Lanes -->
+      <div id="race-lanes" style="margin-bottom:18px;"></div>
+
+      <!-- Typing Box -->
+      <div id="race-typing-box"></div>
+
+      <!-- Post-Race Podium & Add Friend -->
+      <div id="race-results-box" style="display:none;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.08);"></div>
+    </section>
+
+    <!-- Recent Race History -->
+    <section class="kf-card" style="padding:22px;">
+      <h2 class="font-display" style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">Recent Race Results</h2>
+      <div class="kf-table-wrap">
+        <table class="kf-table">
+          <thead>
+            <tr><th>Date</th><th>Type</th><th>Placement</th><th>WPM</th><th>Accuracy</th><th>Opponents</th></tr>
+          </thead>
+          <tbody id="race-history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/typing-engine.js"></script>
+  <script src="/js/weak-key-generator.js"></script>
+  <script src="/js/pages/race.js"></script>
+</body>
+</html>

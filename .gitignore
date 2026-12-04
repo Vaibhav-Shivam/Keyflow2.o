@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+keyflow.db
+keyflow.db-*
+.DS_Store
+.env
+.env.*

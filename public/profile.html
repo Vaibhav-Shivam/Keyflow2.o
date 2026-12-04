@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Profile, Badges & Settings</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+  <div id="kf-navbar-mount"></div>
+
+  <main class="kf-container">
+    <div id="prof-guest-gate" class="kf-card kf-card-glow" style="display:none;padding:34px;text-align:center;">
+      <h2 class="font-display" style="font-size:1.35rem;margin-bottom:10px;">Guest Profile Active</h2>
+      <p class="text-muted" style="margin-bottom:18px;">Create an account to customize your avatar, unlock badges, and sync stats across devices.</p>
+      <a href="/login#signup" class="kf-btn kf-btn-primary">Create Account</a>
+    </div>
+
+    <div id="prof-main" style="display:none;">
+      <section class="kf-grid-2" style="margin-bottom:24px;">
+        <!-- Profile Details & Avatar Picker -->
+        <div class="kf-card kf-card-glow" style="padding:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+            <h1 class="font-display" style="font-size:1.35rem;font-weight:800;">Profile & Avatar</h1>
+            <button id="prof-logout-btn" class="kf-btn kf-btn-danger kf-btn-sm">Sign Out</button>
+          </div>
+
+          <form id="prof-update-form">
+            <div style="margin-bottom:14px;">
+              <label class="text-muted" style="font-size:0.8rem;display:block;margin-bottom:8px;">Select Neon Emblem Avatar</label>
+              <div id="prof-avatar-grid" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="text-muted" style="font-size:0.8rem;display:block;margin-bottom:6px;">Full Name</label>
+              <input id="prof-fullname" class="kf-input" required />
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="text-muted" style="font-size:0.8rem;display:block;margin-bottom:6px;">Unique Username</label>
+              <input id="prof-username" class="kf-input" required />
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <label class="text-muted" style="font-size:0.8rem;display:block;margin-bottom:6px;">Email</label>
+              <input id="prof-email" class="kf-input" disabled style="opacity:0.7;" />
+            </div>
+
+            <div class="kf-neon-seam-h" style="margin:16px 0;"></div>
+
+            <h3 class="font-display" style="font-size:0.98rem;font-weight:700;margin-bottom:10px;">Privacy Controls</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;margin-bottom:18px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="priv-public" style="accent-color:#22F3E5;" />
+                Public Profile (allow others to view stats)
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="priv-friends" style="accent-color:#22F3E5;" />
+                Allow Incoming Friend Requests
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="priv-leaderboard" style="accent-color:#22F3E5;" />
+                Show Me on Global Leaderboards
+              </label>
+            </div>
+
+            <button type="submit" class="kf-btn kf-btn-primary" style="width:100%;">Save Profile & Privacy</button>
+          </form>
+        </div>
+
+        <!-- Password Change & Level Stats -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="kf-card" style="padding:24px;">
+            <h2 class="font-display" style="font-size:1.15rem;font-weight:700;margin-bottom:12px;">Level & Personal Records</h2>
+            <div class="kf-grid-2">
+              <div class="hud-stat"><div class="hud-label">Level</div><div class="hud-value text-cyan" id="prof-level">1</div></div>
+              <div class="hud-stat"><div class="hud-label">Total XP</div><div class="hud-value" id="prof-xp">0</div></div>
+              <div class="hud-stat"><div class="hud-label">Best WPM</div><div class="hud-value text-cyan" id="prof-bwpm">0</div></div>
+              <div class="hud-stat"><div class="hud-label">Best Accuracy</div><div class="hud-value" id="prof-bacc">0%</div></div>
+            </div>
+          </div>
+
+          <div class="kf-card" style="padding:24px;">
+            <h2 class="font-display" style="font-size:1.15rem;font-weight:700;margin-bottom:12px;">Change Password</h2>
+            <form id="prof-pw-form">
+              <div style="margin-bottom:10px;">
+                <input id="pw-current" type="password" class="kf-input" placeholder="Current Password" required />
+              </div>
+              <div style="margin-bottom:12px;">
+                <input id="pw-new" type="password" class="kf-input" placeholder="New Password (min 8 chars)" required />
+              </div>
+              <button type="submit" class="kf-btn kf-btn-outline" style="width:100%;">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Achievements & Badges -->
+      <section class="kf-card" style="padding:24px;">
+        <h2 class="font-display" style="font-size:1.2rem;font-weight:700;margin-bottom:14px;">Achievements & Unlockable Badges</h2>
+        <div id="prof-badges-grid" class="kf-grid-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/pages/profile.js"></script>
+</body>
+</html>

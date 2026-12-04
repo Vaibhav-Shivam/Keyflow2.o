@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Deep Error Analytics & Heatmap</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+  <div id="kf-navbar-mount"></div>
+
+  <main class="kf-container">
+    <section style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:20px;">
+      <div>
+        <h1 class="font-display" style="font-size:1.75rem;font-weight:800;">Deep Error Analytics</h1>
+        <p class="text-muted" style="font-size:0.9rem;">Pinpoint character-level weaknesses, confused substitutions, and improvement trends over time.</p>
+      </div>
+      <a id="an-drill-cta" href="/practice?mode=weak_key" class="kf-btn kf-btn-primary">Launch Weak-Key Drill →</a>
+    </section>
+
+    <!-- Interactive Keyboard Heatmap -->
+    <section class="kf-card kf-card-glow" style="padding:22px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+        <div>
+          <h2 class="font-display" style="font-size:1.15rem;font-weight:700;">Interactive Keyboard Heatmap</h2>
+          <p class="text-muted" style="font-size:0.82rem;">Click any key below to inspect hits, misses, and confused substitutions.</p>
+        </div>
+        <div style="display:flex;gap:10px;font-size:0.75rem;flex-wrap:wrap;">
+          <span class="kf-pill">Cyan: ≤ 1.5% err</span>
+          <span class="kf-pill" style="background:rgba(16,185,129,0.14);border-color:rgba(52,211,153,0.4);color:#6EE7B7;">Green: ≤ 5%</span>
+          <span class="kf-pill" style="background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.45);color:#FCD34D;">Amber: ≤ 11%</span>
+          <span class="kf-pill kf-pill-error">Coral: &gt; 11%</span>
+        </div>
+      </div>
+
+      <div id="analytics-heatmap-kb"></div>
+
+      <div id="key-inspector" style="margin-top:14px;padding:12px 16px;border-radius:12px;background:rgba(11,13,16,0.75);border:1px solid rgba(255,255,255,0.08);font-size:0.88rem;color:var(--text-secondary);">
+        Select any key on the heatmap above to view detailed error statistics.
+      </div>
+    </section>
+
+    <!-- Top 10 Mistyped Keys + Confused Combinations -->
+    <section class="kf-grid-2" style="margin-bottom:24px;">
+      <div class="kf-card" style="padding:22px;">
+        <h2 class="font-display" style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">Top 10 Most Commonly Mistyped Keys</h2>
+        <div id="top-weak-keys-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="kf-card" style="padding:22px;">
+        <h2 class="font-display" style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">Confused Substitutions & Weak Bigrams</h2>
+        <div style="margin-bottom:16px;">
+          <div class="text-muted" style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Expected → Typed Instead</div>
+          <div id="confused-pairs-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+        <div class="kf-neon-seam-h" style="margin:14px 0;"></div>
+        <div>
+          <div class="text-muted" style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Stumbling Letter Pairs (Bigrams)</div>
+          <div id="weak-bigrams-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+        <div class="kf-neon-seam-h" style="margin:14px 0;"></div>
+        <div>
+          <div class="text-muted" style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Personalized Coaching</div>
+          <div id="an-coaching-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trends & Weak-Key Improvement Over Time -->
+    <section class="kf-grid-2" style="margin-bottom:24px;">
+      <div class="kf-card" style="padding:22px;">
+        <h2 class="font-display" style="font-size:1.08rem;font-weight:700;margin-bottom:6px;">WPM & Consistency Progression</h2>
+        <p class="text-muted" style="font-size:0.78rem;margin-bottom:10px;">Solid cyan = Net WPM • Dashed = Consistency %</p>
+        <div id="an-wpm-chart"></div>
+      </div>
+      <div class="kf-card" style="padding:22px;">
+        <h2 class="font-display" style="font-size:1.08rem;font-weight:700;margin-bottom:6px;">Weak-Letter Error Rate Tracker</h2>
+        <p class="text-muted" style="font-size:0.78rem;margin-bottom:10px;">Error % across your top 3 weak keys over recent sessions (lower is better)</p>
+        <div id="an-weak-trend-chart"></div>
+      </div>
+    </section>
+
+    <!-- Session-to-Session Comparison -->
+    <section class="kf-card" style="padding:22px;margin-bottom:24px;">
+      <h2 class="font-display" style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">Session-to-Session Comparison</h2>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+        <select id="cmp-a" class="kf-select" style="flex:1;min-width:220px;"></select>
+        <select id="cmp-b" class="kf-select" style="flex:1;min-width:220px;"></select>
+      </div>
+      <div id="cmp-result"></div>
+    </section>
+
+    <!-- Filterable History Log -->
+    <section class="kf-card" style="padding:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <h2 class="font-display" style="font-size:1.1rem;font-weight:700;">Typing History Log</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="hist-search" class="kf-input" placeholder="Search mode / title..." style="width:200px;padding:7px 11px;" />
+          <select id="hist-mode" class="kf-select">
+            <option value="">All Modes</option>
+            <option value="timed">Timed</option>
+            <option value="weak_key">Weak-Key</option>
+            <option value="lesson">Lesson</option>
+            <option value="custom">Custom</option>
+            <option value="race">Race</option>
+            <option value="word_rain">Word Rain</option>
+            <option value="space_typist">Space Typist</option>
+            <option value="word_puzzle">Word Puzzle</option>
+            <option value="zen">Zen</option>
+          </select>
+        </div>
+      </div>
+      <div class="kf-table-wrap">
+        <table class="kf-table">
+          <thead>
+            <tr><th>Date & Time</th><th>Mode</th><th>Difficulty</th><th>Net WPM</th><th>Gross</th><th>Accuracy</th><th>Streak</th><th>Errors</th></tr>
+          </thead>
+          <tbody id="hist-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/virtual-keyboard.js"></script>
+  <script src="/js/pages/analytics.js"></script>
+</body>
+</html>

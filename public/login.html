@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Typing Coach • Sign In</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+
+  <!-- NO upper brand card: Single Centered Split-Panel Card dead-center in viewport -->
+  <main class="auth-viewport">
+    <section class="auth-split-card" aria-label="KEYFLOW Authentication">
+      <!-- Left Panel (45%): Subtle KEYFLOW diamond + Typing Coach + Subtitle -->
+      <div class="auth-left-panel">
+        <a href="/" class="auth-left-logo" title="Back to Home">
+          <span id="auth-diamond-logo"></span>
+          <span class="font-display" style="font-size:0.85rem;font-weight:700;letter-spacing:0.18em;color:#94A3B8;">KEYFLOW</span>
+        </a>
+
+        <h1 class="auth-coach-title">
+          <span class="text-cyan">Typing</span> <span style="color:#FFFFFF;">Coach</span>
+        </h1>
+        <p class="auth-coach-sub">Your Typing Journey Partner</p>
+      </div>
+
+      <!-- Center Divider: Signature Vertical Glowing Neon Cyan Seam -->
+      <div class="kf-neon-seam-v" aria-hidden="true"></div>
+
+      <!-- Right Panel (55%): Interactive Auth Form with Circular Cyan-Outlined Icons -->
+      <div class="auth-right-panel">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tab-signin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-signup" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div id="auth-error-box" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(255,77,109,0.14);border:1px solid rgba(255,77,109,0.45);color:#FF8FA3;font-size:0.84rem;"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="form-signin" novalidate>
+          <div class="auth-field-row">
+            <span class="kf-circle-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <div class="auth-input-wrap">
+              <input id="login-identifier" class="kf-input" type="text" placeholder="Email or Username" autocomplete="username" required />
+            </div>
+          </div>
+
+          <div class="auth-field-row">
+            <span class="kf-circle-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div class="auth-input-wrap">
+              <input id="login-password" class="kf-input" type="password" placeholder="Password" autocomplete="current-password" required style="padding-right:40px;" />
+              <button type="button" class="auth-eye-btn" data-toggle-pw="login-password" aria-label="Toggle password visibility">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 18px 52px;font-size:0.83rem;flex-wrap:wrap;gap:8px;">
+            <label style="display:inline-flex;align-items:center;gap:7px;color:var(--text-secondary);cursor:pointer;">
+              <input id="login-remember" type="checkbox" checked style="accent-color:#22F3E5;" />
+              Remember Me
+            </label>
+            <a href="/reset-password" class="text-cyan" style="font-weight:500;">Forgot Password?</a>
+          </div>
+
+          <button type="submit" id="btn-signin-submit" class="kf-btn kf-btn-primary" style="width:100%;padding:12px;">
+            Sign In
+          </button>
+          <div style="text-align:center;margin-top:8px;">
+            <button type="button" id="btn-fill-demo" style="background:none;border:none;color:var(--text-secondary);font-size:0.78rem;cursor:pointer;text-decoration:underline;">
+              Fill Demo Credentials (keymaster)
+            </button>
+          </div>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="form-signup" style="display:none;" novalidate>
+          <div class="auth-field-row">
+            <span class="kf-circle-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <div class="auth-input-wrap">
+              <input id="signup-fullname" class="kf-input" type="text" placeholder="Full Name" autocomplete="name" required />
+            </div>
+          </div>
+
+          <div class="auth-field-row">
+            <span class="kf-circle-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+            </span>
+            <div class="auth-input-wrap">
+              <input id="signup-username" class="kf-input" type="text" placeholder="Unique Username (e.g. cyber_typist)" autocomplete="off" required />
+            </div>
+          </div>
+
+          <div class="auth-field-row">
+            <span class="kf-circle-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </span>
+            <div class="auth-input-wrap">
+              <input id="signup-email" class="kf-input" type="email" placeholder="Email Address" autocomplete="email" required />
+            </div>
+          </div>
+
+          <div class="auth-field-row">
+            <span class="kf-circle-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <div class="auth-input-wrap">
+              <input id="signup-password" class="kf-input" type="password" placeholder="Password (min 8 chars)" autocomplete="new-password" required style="padding-right:40px;" />
+              <button type="button" class="auth-eye-btn" data-toggle-pw="signup-password" aria-label="Toggle password visibility">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-strength-bar"><div id="signup-strength-fill" class="auth-strength-fill"></div></div>
+          <div id="signup-strength-label" style="margin:-6px 0 14px 52px;font-size:0.75rem;color:var(--text-secondary);"></div>
+
+          <button type="submit" id="btn-signup-submit" class="kf-btn kf-btn-primary" style="width:100%;padding:12px;">
+            Create Account
+          </button>
+        </form>
+
+        <div class="auth-divider-or">or</div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button type="button" id="btn-google-oauth" class="kf-btn kf-btn-outline" style="width:100%;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg>
+            Continue with Google
+          </button>
+          <button type="button" id="btn-try-guest" class="kf-btn kf-btn-ghost" style="width:100%;">
+            Try as Guest
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/pages/login.js"></script>
+</body>
+</html>

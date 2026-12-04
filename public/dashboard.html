@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYFLOW — Dashboard</title>
+  <link rel="stylesheet" href="/css/design-system.css" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body class="kf-backdrop">
+  <div class="kf-diagonal-band"></div>
+  <div id="kf-navbar-mount"></div>
+
+  <main class="kf-container">
+    <!-- Hero / Quick Actions -->
+    <section class="kf-card kf-card-glow" style="padding:26px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div id="dash-greeting-pill" class="kf-pill" style="margin-bottom:10px;">KEYFLOW COMMAND CENTER</div>
+        <h1 class="font-display" style="font-size:1.85rem;font-weight:800;margin-bottom:6px;" id="dash-welcome">Welcome back</h1>
+        <p class="text-muted" id="dash-sub">Track your speed, eliminate weak keys, and climb the ranks.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="/practice" class="kf-btn kf-btn-primary">Start Typing Test</a>
+        <a href="/practice?mode=weak_key" class="kf-btn kf-btn-outline">Weak-Key Drill</a>
+        <a href="/race" class="kf-btn kf-btn-ghost">Race Arena</a>
+        <a href="/games" class="kf-btn kf-btn-ghost">Typing Games</a>
+      </div>
+    </section>
+
+    <!-- 4 KPI Stat Cards -->
+    <section class="kf-grid-4" style="margin-bottom:24px;">
+      <div class="kf-card" style="padding:20px;">
+        <div class="hud-label">Personal Best WPM</div>
+        <div class="hud-value text-cyan" id="kpi-best-wpm">0</div>
+        <div class="text-muted" style="font-size:0.78rem;margin-top:4px;" id="kpi-avg-wpm">Avg: 0 WPM</div>
+      </div>
+      <div class="kf-card" style="padding:20px;">
+        <div class="hud-label">Best Accuracy</div>
+        <div class="hud-value" id="kpi-best-acc">0%</div>
+        <div class="text-muted" style="font-size:0.78rem;margin-top:4px;" id="kpi-avg-acc">Avg: 0%</div>
+      </div>
+      <div class="kf-card" style="padding:20px;">
+        <div class="hud-label">Completed Sessions</div>
+        <div class="hud-value" id="kpi-sessions">0</div>
+        <div class="text-muted" style="font-size:0.78rem;margin-top:4px;" id="kpi-xp">Level 1 • 0 XP</div>
+      </div>
+      <div class="kf-card" style="padding:20px;">
+        <div class="hud-label">Primary Weak Key</div>
+        <div class="hud-value" style="color:var(--error-coral);" id="kpi-weak-key">—</div>
+        <a id="kpi-weak-link" href="/practice?mode=weak_key" class="text-cyan" style="font-size:0.78rem;display:inline-block;margin-top:4px;">Drill weak keys →</a>
+      </div>
+    </section>
+
+    <!-- Chart + Coaching -->
+    <section class="kf-grid-3" style="margin-bottom:24px;">
+      <div class="kf-card kf-span-2" style="padding:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h2 class="font-display" style="font-size:1.1rem;font-weight:700;">WPM & Accuracy Trend</h2>
+            <p class="text-muted" style="font-size:0.78rem;">Solid cyan = Net WPM • Dashed slate = Accuracy %</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="kf-btn kf-btn-ghost kf-btn-sm dash-range active" data-range="all">Lifetime</button>
+            <button class="kf-btn kf-btn-ghost kf-btn-sm dash-range" data-range="month">30 Days</button>
+            <button class="kf-btn kf-btn-ghost kf-btn-sm dash-range" data-range="week">7 Days</button>
+          </div>
+        </div>
+        <div id="dash-trend-chart"></div>
+      </div>
+
+      <div class="kf-card" style="padding:22px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <h2 class="font-display" style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">AI Coach Insights</h2>
+          <div id="dash-coaching-list" style="display:flex;flex-direction:column;gap:10px;font-size:0.86rem;"></div>
+        </div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+          <a href="/analytics" class="kf-btn kf-btn-outline kf-btn-sm" style="width:100%;">Open Full Error Heatmap →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Sessions -->
+    <section class="kf-card" style="padding:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 class="font-display" style="font-size:1.1rem;font-weight:700;">Recent Typing Sessions</h2>
+        <a href="/analytics" class="text-cyan" style="font-size:0.85rem;">View full filterable log →</a>
+      </div>
+      <div class="kf-table-wrap">
+        <table class="kf-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Mode</th>
+              <th>Difficulty</th>
+              <th>Net WPM</th>
+              <th>Accuracy</th>
+              <th>Streak</th>
+              <th>Errors</th>
+            </tr>
+          </thead>
+          <tbody id="dash-recent-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/pages/dashboard.js"></script>
+</body>
+</html>

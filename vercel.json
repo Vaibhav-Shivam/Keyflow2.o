@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/signup",
-      "destination": "/login.html"
+      "destination": "/login"
     },
     {
       "source": "/api/(.*)",

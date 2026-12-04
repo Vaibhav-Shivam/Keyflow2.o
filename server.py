@@ -718,6 +718,8 @@ class KeyflowHandler(BaseHTTPRequestHandler):
             ctype = "text/css; charset=utf-8"
         elif target.suffix == ".html":
             ctype = "text/html; charset=utf-8"
+        elif target.suffix == ".svg":
+            ctype = "image/svg+xml"
         elif not ctype:
             ctype = "application/octet-stream"
 

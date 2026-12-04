@@ -1,0 +1,21 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="kfFavGrad" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38FFF2"/>
+      <stop offset="55%" stop-color="#22F3E5"/>
+      <stop offset="100%" stop-color="#00B8AD"/>
+    </linearGradient>
+    <filter id="kfGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0B0D10"/>
+  <g filter="url(#kfGlow)">
+    <rect x="16" y="16" width="32" height="32" rx="8" transform="rotate(45 32 32)" stroke="url(#kfFavGrad)" stroke-width="4.4"/>
+    <path d="M24 35L32 27L40 35" stroke="url(#kfFavGrad)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

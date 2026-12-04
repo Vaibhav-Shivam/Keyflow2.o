@@ -32,15 +32,16 @@ window.KEYFLOW = window.KEYFLOW || {};
 
   function brandLogoSVG(size = 38) {
     return `
-      <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 10px rgba(0,229,212,0.55));">
+      <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 0 10px rgba(34,243,229,0.65));">
         <defs>
-          <linearGradient id="kfCyanGrad" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#22F3E5"/>
+          <linearGradient id="kfCyanGrad" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38FFF2"/>
+            <stop offset="55%" stop-color="#22F3E5"/>
             <stop offset="100%" stop-color="#00B8AD"/>
           </linearGradient>
         </defs>
-        <rect x="11" y="11" width="26" height="26" rx="6" transform="rotate(45 24 24)" stroke="url(#kfCyanGrad)" stroke-width="3.2"/>
-        <path d="M17.5 26.5L24 20L30.5 26.5" stroke="url(#kfCyanGrad)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="16" y="16" width="32" height="32" rx="8" transform="rotate(45 32 32)" stroke="url(#kfCyanGrad)" stroke-width="4.4"/>
+        <path d="M24 35L32 27L40 35" stroke="url(#kfCyanGrad)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     `;
   }
